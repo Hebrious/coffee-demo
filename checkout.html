@@ -1,0 +1,72 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Demo checkout</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    body { margin: 0; font-family: "Segoe UI", system-ui, sans-serif; background: #f7f1e8; color: #241a14; }
+    .banner { background: #fff3cd; color: #6b4e00; text-align: center; font-size: 12px; font-weight: 600; padding: 8px; letter-spacing: .5px; }
+    .wrap { padding: 20px; max-width: 420px; margin: 0 auto; }
+    .card { background: #fff; border: 1px solid #e6dccf; border-radius: 12px; padding: 16px; margin-bottom: 14px; }
+    .amt { font-size: 32px; font-weight: 800; margin: 4px 0; }
+    .muted { color: #7a6a5e; font-size: 12px; }
+    .method { display: flex; align-items: center; gap: 10px; padding: 12px; border: 1px solid #e6dccf; border-radius: 10px; margin-top: 8px; cursor: pointer; background: #fff; width: 100%; font: inherit; text-align: left; }
+    .method.sel { border-color: #c0582f; box-shadow: 0 0 0 2px rgba(192,88,47,.15); }
+    .pay { width: 100%; background: #c0582f; color: #fff; border: 0; border-radius: 10px; padding: 13px; font: inherit; font-weight: 700; font-size: 15px; cursor: pointer; margin-top: 14px; }
+    .pay:disabled { background: #d9c3b6; }
+  </style>
+</head>
+<body>
+  <div class="banner">DEMO CHECKOUT · NO REAL PAYMENT WILL BE TAKEN</div>
+  <div class="wrap">
+    <div class="card">
+      <img src="assets/logo-dark.png" alt="Yettu" style="height:26px;display:block;margin-bottom:8px" onerror="this.style.display='none'">
+      <div class="muted">Yettu Coffee · Order <span id="order"></span></div>
+      <div class="amt">₹<span id="amount"></span></div>
+      <div class="muted" id="desc"></div>
+    </div>
+    <div class="card">
+      <div class="muted">Choose a payment method (demo)</div>
+      <button class="method sel" data-m="upi">📱 UPI</button>
+      <button class="method" data-m="card">💳 Card</button>
+      <button class="method" data-m="nb">🏦 Netbanking</button>
+      <button class="pay" id="pay">Pay</button>
+      <div class="muted" style="margin-top:10px;text-align:center">In the real version, this window loads the payment gateway's secure checkout.</div>
+    </div>
+  </div>
+  <script>
+    (function () {
+      var q = new URLSearchParams(location.search);
+      var amount = q.get("amount") || "0";
+      document.getElementById("order").textContent = "#" + (q.get("order") || "");
+      document.getElementById("amount").textContent = amount;
+      document.getElementById("desc").textContent =
+        (q.get("qty") || "1") + " × Yettu Craft Coffee · " + (q.get("type") === "NOW" ? "NOW delivery (within 30 mins)" : "Standard delivery (2–4 days)");
+      var payBtn = document.getElementById("pay");
+      payBtn.textContent = "Pay ₹" + amount + " (demo)";
+
+      Array.prototype.forEach.call(document.querySelectorAll(".method"), function (b) {
+        b.addEventListener("click", function () {
+          document.querySelectorAll(".method").forEach(function (x) { x.classList.remove("sel"); });
+          b.classList.add("sel");
+        });
+      });
+
+      function send() {
+        try { Office.context.ui.messageParent(JSON.stringify({ paid: true })); }
+        catch (e) { payBtn.textContent = "Paid (demo). You can close this window."; }
+      }
+
+      Office.onReady(function () {
+        payBtn.addEventListener("click", function () {
+          payBtn.disabled = true;
+          payBtn.textContent = "Processing…";
+          setTimeout(send, 1200);
+        });
+      });
+    })();
+  </script>
+</body>
+</html>

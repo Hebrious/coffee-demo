@@ -1,0 +1,90 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Yettu Coffee (Demo)</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+  <style>
+    /* BRAND COLOURS: replace these hex values with Yettu's website colours.
+       --bean = header/dark, --cream = page background, --clay = buttons/accent, --leaf = success/toggles */
+    :root {
+      --bean: #3b2416; --cream: #f7f1e8; --clay: #c0582f; --clay-dark: #9e4422;
+      --leaf: #3f6b4a; --ink: #241a14; --muted: #7a6a5e; --line: #e6dccf; --card: #ffffff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; font-family: "Segoe UI", system-ui, -apple-system, sans-serif; color: var(--ink); background: var(--cream); font-size: 14px; }
+    header { background: var(--bean); color: #fff; padding: 14px 16px; display: flex; align-items: center; justify-content: space-between; }
+    header .brand { font-weight: 700; font-size: 17px; letter-spacing: .3px; }
+    header .brand small { display: block; font-weight: 400; font-size: 11px; opacity: .7; letter-spacing: 0; }
+    #counter { font-variant-numeric: tabular-nums; font-size: 22px; font-weight: 700; background: rgba(255,255,255,.12); border-radius: 10px; padding: 4px 12px; }
+    main { padding: 16px; }
+    .card { background: var(--card); border: 1px solid var(--line); border-radius: 12px; padding: 14px; margin-bottom: 14px; }
+    h2 { font-size: 15px; margin: 0 0 10px; }
+    label { display: block; font-size: 12px; color: var(--muted); margin: 10px 0 4px; }
+    input[type=text], input[type=tel], textarea { width: 100%; padding: 9px 10px; border: 1px solid var(--line); border-radius: 8px; font: inherit; background: #fff; }
+    textarea { min-height: 58px; resize: vertical; }
+    .row { display: flex; gap: 8px; align-items: center; }
+    .row > * { flex: 1; }
+    button { font: inherit; cursor: pointer; border-radius: 8px; border: 0; padding: 10px 14px; }
+    .primary { background: var(--clay); color: #fff; font-weight: 600; width: 100%; font-size: 15px; padding: 12px; }
+    .primary:hover { background: var(--clay-dark); }
+    .primary:disabled { background: #d9c3b6; cursor: not-allowed; }
+    .ghost { background: transparent; color: var(--muted); text-decoration: underline; padding: 6px 0; }
+    .small { background: #efe6da; color: var(--ink); padding: 8px 10px; flex: 0 0 auto; }
+    .ok { color: var(--leaf); font-weight: 600; font-size: 12px; }
+    .err { color: #b3261e; font-size: 12px; margin-top: 8px; }
+    .check { display: flex; gap: 8px; align-items: flex-start; margin-top: 12px; font-size: 12px; color: var(--muted); }
+    .check input { margin-top: 2px; }
+    .formula { font-family: Consolas, "Courier New", monospace; background: #fbf7f1; border: 1px dashed var(--line); border-radius: 8px; padding: 8px 10px; margin: 6px 0; font-size: 13px; }
+    .muted { color: var(--muted); font-size: 12px; }
+    .badge { display: inline-block; font-size: 11px; font-weight: 700; padding: 3px 8px; border-radius: 999px; background: #f3e1d6; color: var(--clay-dark); }
+    .badge.std { background: #e3ece5; color: var(--leaf); }
+    .line { display: flex; justify-content: space-between; padding: 6px 0; border-bottom: 1px solid #f1ebe2; }
+    .line:last-child { border-bottom: 0; }
+    .total { font-weight: 700; font-size: 15px; }
+    .big { font-size: 30px; font-weight: 700; font-variant-numeric: tabular-nums; margin: 6px 0; }
+    details { margin-top: 6px; }
+    summary { cursor: pointer; color: var(--muted); font-size: 12px; padding: 6px 0; }
+    .toggle { display: flex; justify-content: space-between; align-items: center; padding: 8px 0; border-bottom: 1px solid #f1ebe2; font-size: 13px; }
+    .toggle small { display: block; color: var(--muted); font-size: 11px; }
+    .switch { position: relative; width: 40px; height: 22px; flex: 0 0 auto; }
+    .switch input { opacity: 0; width: 0; height: 0; }
+    .slider { position: absolute; inset: 0; background: #d8cfc4; border-radius: 22px; transition: .2s; cursor: pointer; }
+    .slider:before { content: ""; position: absolute; width: 16px; height: 16px; left: 3px; top: 3px; background: #fff; border-radius: 50%; transition: .2s; }
+    .switch input:checked + .slider { background: var(--leaf); }
+    .switch input:checked + .slider:before { transform: translateX(18px); }
+    #overlay { position: fixed; inset: 0; background: rgba(36,26,20,.82); display: none; align-items: center; justify-content: center; padding: 20px; z-index: 10; }
+    #overlay .reveal { background: var(--cream); border-radius: 16px; padding: 26px 20px; text-align: center; max-width: 320px; animation: pop .35s ease-out; }
+    #overlay .zero { font-size: 56px; font-weight: 800; color: var(--clay); line-height: 1; }
+    @keyframes pop { from { transform: scale(.85); opacity: 0; } to { transform: scale(1); opacity: 1; } }
+    .demo-tag { font-size: 10px; text-transform: uppercase; letter-spacing: 1px; color: var(--muted); text-align: center; margin-top: 10px; }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="brand">
+      <!-- Drop Yettu's real logo into assets/logo.png (light version, for the dark header). Until then, the text below shows. -->
+      <img id="logo" src="assets/logo.png" alt="Yettu" style="height:28px;display:block" onerror="this.style.display='none';document.getElementById('brandText').style.display='block'">
+      <div id="brandText" style="display:none">Yettu Coffee</div>
+      <small>Earth to Cup · inside Excel</small>
+    </div>
+    <div id="counter" title=""></div>
+  </header>
+  <main id="app"></main>
+
+  <div id="overlay">
+    <div class="reveal">
+      <div class="muted">Your total</div>
+      <div class="zero">₹0</div>
+      <h2 style="margin-top:12px">Nothing to pay. This one's on us ☕</h2>
+      <p class="muted">Keep an eye on your cell.</p>
+      <button class="primary" id="closeReveal">Nice!</button>
+    </div>
+  </div>
+
+  <script src="store.js"></script>
+  <script src="functions.js"></script>
+  <script src="taskpane.js"></script>
+</body>
+</html>
