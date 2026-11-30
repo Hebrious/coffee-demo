@@ -4,13 +4,14 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yettu Coffee (Demo)</title>
+  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <script>
     // Diagnostics: show any error inside the panel so it can be screenshotted.
-    window.__yettuDiag = { errors: [], office: "loading…", functions: "not registered yet", storage: "?" };
+    window.__yettuDiag = { errors: [], office: "loading…", storage: "?" };
     function __yettuShowDiag() {
       var d = window.__yettuDiag, el = document.getElementById("diag");
       if (!el) return;
-      el.innerHTML = "<b>Status</b><br>Office: " + d.office + "<br>Formulas: " + d.functions + "<br>Storage: " + d.storage +
+      el.innerHTML = "<b>Status</b><br>Office: " + d.office + "<br>Storage: " + d.storage +
         (d.errors.length ? "<br><b style='color:#b3261e'>Errors</b><br>" + d.errors.map(function (e) { return String(e).replace(/</g, "&lt;"); }).join("<br>") : "");
     }
     window.addEventListener("error", function (e) {
@@ -24,7 +25,7 @@
     try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); window.__yettuDiag.storage = "ok"; }
     catch (e) { window.__yettuDiag.storage = "blocked (" + e.name + ")"; }
   </script>
-  <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
+
   <style>
     /* BRAND COLOURS: replace these hex values with Yettu's website colours.
        --bean = header/dark, --cream = page background, --clay = buttons/accent, --leaf = success/toggles */
@@ -105,7 +106,6 @@
   </div>
 
   <script src="store.js"></script>
-  <script src="functions.js"></script>
   <script src="taskpane.js"></script>
   <script>__yettuShowDiag();</script>
 </body>

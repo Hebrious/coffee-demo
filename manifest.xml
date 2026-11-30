@@ -9,8 +9,8 @@
            xmlns:bt="http://schemas.microsoft.com/office/officeappbasictypes/1.0"
            xmlns:ov="http://schemas.microsoft.com/office/taskpaneappversionoverrides"
            xsi:type="TaskPaneApp">
-  <Id>d05d2f19-d611-45fa-8804-2220d24877f2</Id>
-  <Version>1.0.0.1</Version>
+  <Id>9513541a-3af8-4fc1-a83d-b11d8bd439f6</Id>
+  <Version>1.1.0.0</Version>
   <ProviderName>Yettu (Demo)</ProviderName>
   <DefaultLocale>en-US</DefaultLocale>
   <DisplayName DefaultValue="Yettu Coffee (Demo)"/>
@@ -24,11 +24,6 @@
   <Hosts>
     <Host Name="Workbook"/>
   </Hosts>
-  <Requirements>
-    <Sets DefaultMinVersion="1.1">
-      <Set Name="SharedRuntime" MinVersion="1.1"/>
-    </Sets>
-  </Requirements>
   <DefaultSettings>
     <SourceLocation DefaultValue="https://hebrious.github.io/coffee-demo/taskpane.html"/>
   </DefaultSettings>
@@ -36,16 +31,13 @@
   <VersionOverrides xmlns="http://schemas.microsoft.com/office/taskpaneappversionoverrides" xsi:type="VersionOverridesV1_0">
     <Hosts>
       <Host xsi:type="Workbook">
-        <Runtimes>
-          <Runtime resid="Taskpane.Url" lifetime="long"/>
-        </Runtimes>
         <AllFormFactors>
           <ExtensionPoint xsi:type="CustomFunctions">
             <Script>
               <SourceLocation resid="Functions.Script.Url"/>
             </Script>
             <Page>
-              <SourceLocation resid="Taskpane.Url"/>
+              <SourceLocation resid="Functions.Page.Url"/>
             </Page>
             <Metadata>
               <SourceLocation resid="Functions.Metadata.Url"/>
@@ -59,7 +51,7 @@
             <Description resid="GetStarted.Description"/>
             <LearnMoreUrl resid="GetStarted.LearnMoreUrl"/>
           </GetStarted>
-          <FunctionFile resid="Taskpane.Url"/>
+          <FunctionFile resid="Commands.Url"/>
           <ExtensionPoint xsi:type="PrimaryCommandSurface">
             <OfficeTab id="TabHome">
               <Group id="YettuGroup">
@@ -100,6 +92,8 @@
       <bt:Urls>
         <bt:Url id="Functions.Script.Url" DefaultValue="https://hebrious.github.io/coffee-demo/functions.js"/>
         <bt:Url id="Functions.Metadata.Url" DefaultValue="https://hebrious.github.io/coffee-demo/functions.json"/>
+        <bt:Url id="Functions.Page.Url" DefaultValue="https://hebrious.github.io/coffee-demo/functions.html"/>
+        <bt:Url id="Commands.Url" DefaultValue="https://hebrious.github.io/coffee-demo/commands.html"/>
         <bt:Url id="Taskpane.Url" DefaultValue="https://hebrious.github.io/coffee-demo/taskpane.html"/>
         <bt:Url id="GetStarted.LearnMoreUrl" DefaultValue="https://hebrious.github.io/coffee-demo/index.html"/>
       </bt:Urls>
