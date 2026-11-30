@@ -4,6 +4,26 @@
   <meta charset="UTF-8">
   <meta name="viewport" content="width=device-width, initial-scale=1">
   <title>Yettu Coffee (Demo)</title>
+  <script>
+    // Diagnostics: show any error inside the panel so it can be screenshotted.
+    window.__yettuDiag = { errors: [], office: "loading…", functions: "not registered yet", storage: "?" };
+    function __yettuShowDiag() {
+      var d = window.__yettuDiag, el = document.getElementById("diag");
+      if (!el) return;
+      el.innerHTML = "<b>Status</b><br>Office: " + d.office + "<br>Formulas: " + d.functions + "<br>Storage: " + d.storage +
+        (d.errors.length ? "<br><b style='color:#b3261e'>Errors</b><br>" + d.errors.map(function (e) { return String(e).replace(/</g, "&lt;"); }).join("<br>") : "");
+    }
+    window.addEventListener("error", function (e) {
+      window.__yettuDiag.errors.push((e.message || "error") + " @ " + (e.filename || "").split("/").pop() + ":" + (e.lineno || "?"));
+      __yettuShowDiag();
+    });
+    window.addEventListener("unhandledrejection", function (e) {
+      window.__yettuDiag.errors.push("Promise: " + (e.reason && (e.reason.message || e.reason)));
+      __yettuShowDiag();
+    });
+    try { localStorage.setItem("__t", "1"); localStorage.removeItem("__t"); window.__yettuDiag.storage = "ok"; }
+    catch (e) { window.__yettuDiag.storage = "blocked (" + e.name + ")"; }
+  </script>
   <script src="https://appsforoffice.microsoft.com/lib/1/hosted/office.js"></script>
   <style>
     /* BRAND COLOURS: replace these hex values with Yettu's website colours.
@@ -71,7 +91,8 @@
     </div>
     <div id="counter" title=""></div>
   </header>
-  <main id="app"></main>
+  <main id="app"><div class="card muted">Loading…</div></main>
+  <div id="diag" style="margin:0 16px 16px;padding:10px;border:1px dashed #c9b9a8;border-radius:8px;font:11px/1.5 Consolas,monospace;color:#5a4a3e;background:#fffdf9"></div>
 
   <div id="overlay">
     <div class="reveal">
@@ -86,5 +107,6 @@
   <script src="store.js"></script>
   <script src="functions.js"></script>
   <script src="taskpane.js"></script>
+  <script>__yettuShowDiag();</script>
 </body>
 </html>

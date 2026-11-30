@@ -8,7 +8,11 @@
 (function (global) {
   "use strict";
 
-  if (global.__yettuFunctionsLoaded || !global.YettuStore) return;
+  if (global.__yettuFunctionsLoaded) return;
+  if (!global.YettuStore) {
+    if (global.__yettuDiag) global.__yettuDiag.functions = "FAILED: store.js did not load";
+    return;
+  }
   global.__yettuFunctionsLoaded = true;
 
   var S = global.YettuStore;
@@ -138,8 +142,17 @@
     };
   }
 
-  if (typeof CustomFunctions !== "undefined") {
-    CustomFunctions.associate("ORDER", make("STD"));
-    CustomFunctions.associate("ORDER.NOW", make("NOW"));
+  var diag = global.__yettuDiag || {};
+  try {
+    if (typeof CustomFunctions !== "undefined") {
+      CustomFunctions.associate("ORDER", make("STD"));
+      CustomFunctions.associate("ORDER.NOW", make("NOW"));
+      diag.functions = "registered ✓";
+    } else {
+      diag.functions = "CustomFunctions not available here";
+    }
+  } catch (e) {
+    diag.functions = "FAILED: " + (e && e.message ? e.message : e);
   }
+  if (global.__yettuShowDiag) global.__yettuShowDiag();
 })(typeof window !== "undefined" ? window : globalThis);

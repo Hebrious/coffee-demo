@@ -267,9 +267,15 @@
 
   S.subscribe(render);
 
+  var diag = window.__yettuDiag || {};
+  render();
   if (typeof Office !== "undefined" && Office.onReady) {
-    Office.onReady(function () { render(); });
+    Office.onReady(function (info) {
+      diag.office = "ready ✓ (" + (info && info.host) + ", " + (info && info.platform) + ")";
+      if (window.__yettuShowDiag) window.__yettuShowDiag();
+      render();
+    });
   } else {
-    render();
+    diag.office = "office.js not loaded";
   }
 })();
